@@ -1551,7 +1551,8 @@
       "art": "theater",
       "preis": 29,
       "status": "verfuegbar",
-      "ticketUrl": null
+      "ticketUrl": null,
+      "plaetze": 82
     },
     {
       "produktion": "die-olsenbande-schlaegt-wieder-zu",
