@@ -568,8 +568,7 @@
       "art": "theater",
       "preis": 34,
       "status": "ausverkauft",
-      "ticketUrl": null,
-      "plaetze": 0
+      "ticketUrl": null
     },
     {
       "produktion": "eine-weihnachtsgeschichte",
