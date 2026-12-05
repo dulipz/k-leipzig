@@ -445,3 +445,55 @@ export function terminAendern(
 export function terminLoeschen(termine: Termin[], idx: number): string {
   return serialisieren(termine.filter((_, i) => i !== idx));
 }
+
+// ---------- Website-Bestellungen: Plätze automatisch abziehen ----------
+
+/** Zu wenige Plätze frei (oder ausverkauft) – Bestellung wird abgelehnt. */
+export class ZuWenigPlaetze extends Error {
+  constructor(public frei: number) {
+    super(frei <= 0
+      ? 'Diese Vorstellung ist leider gerade ausverkauft.'
+      : `Für diese Vorstellung ${frei === 1 ? 'ist nur noch 1 Platz' : `sind nur noch ${frei} Plätze`} frei. Bitte wählen Sie eine kleinere Anzahl.`);
+  }
+}
+
+export type Buchung =
+  | { gezaehlt: false }                                   // Zähler aus → Kasse zieht manuell ab
+  | { gezaehlt: true; vorher: number; nachher: number; status: Status };
+
+const datumDe = (iso: string) => { const [y, m, d] = iso.split('-'); return `${d}.${m}.${y}`; };
+
+/**
+ * Zieht bei einer Website-Bestellung `anzahl` Plätze vom Zähler ab
+ * (negativ = Plätze zurückgeben, z. B. wenn der Mailversand scheitert).
+ * Prüft gegen den aktuellen Stand im Repo, nicht gegen die (bis zu 2 Min. alte) Website.
+ * Wirft ZuWenigPlaetze bei Ausverkauft / zu wenig Plätzen.
+ */
+export async function plaetzeBuchen(env: Env, key: string, anzahl: number, titel: string): Promise<Buchung> {
+  for (let versuch = 0; versuch < 4; versuch++) {
+    const { termine, sha } = await termineLesen(env);
+    const i = termine.findIndex((t) => terminKey(t) === key);
+    if (i < 0) return { gezaehlt: false }; // Termin unbekannt → nicht blockieren, Kasse prüft
+    const t = termine[i];
+    const zaehler = typeof t.plaetze === 'number' ? t.plaetze : null;
+
+    if (anzahl > 0 && t.status === 'ausverkauft') throw new ZuWenigPlaetze(0);
+    if (zaehler === null) return { gezaehlt: false };
+    if (anzahl > 0 && zaehler < anzahl) throw new ZuWenigPlaetze(zaehler);
+
+    const nachher = Math.max(0, zaehler - anzahl);
+    const { text, status } = plaetzeSetzen(termine, i, nachher);
+    const wechsel = status !== (t.status ?? 'verfuegbar') ? (status === 'ausverkauft' ? ' → ausverkauft' : ' → wieder buchbar') : '';
+    const msg = anzahl > 0
+      ? `Website-Bestellung ${titel}, ${datumDe(t.datum)} ${t.uhrzeit}: −${anzahl} → ${nachher} Plätze${wechsel}`
+      : `Website-Bestellung zurückgenommen ${titel}, ${datumDe(t.datum)} ${t.uhrzeit}: +${-anzahl} → ${nachher} Plätze${wechsel}`;
+    try {
+      await termineSchreiben(env, text, sha, msg);
+      return { gezaehlt: true, vorher: zaehler, nachher, status };
+    } catch (e) {
+      if (e instanceof SpeicherFehler && e.konflikt) continue; // gleichzeitig geändert → neu lesen
+      throw e;
+    }
+  }
+  throw new SpeicherFehler('Konflikt', true);
+}

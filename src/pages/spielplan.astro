@@ -21,6 +21,9 @@ const aufbereitet = await Promise.all(
       datum: t.data.datum,
       uhrzeit: t.data.uhrzeit,
       status: t.data.status,
+      plaetze: typeof t.data.plaetze === 'number' ? t.data.plaetze : null,
+      // Gleicher Schlüssel wie in /sinahamala (lib/sinahamala.ts → terminKey)
+      key: `${t.data.datum}|${t.data.uhrzeit}|${prod?.id ?? ''}|${t.data.ort ?? ''}`,
       ticketUrl: t.data.ticketUrl ?? null,
       time: new Date(t.data.datum + 'T00:00:00').getTime(),
     };
@@ -168,6 +171,8 @@ const langDatum = (iso: string) =>
                         data-datum={langDatum(t.datum)}
                         data-uhrzeit={t.uhrzeit}
                         data-ort={t.ort}
+                        data-key={t.key}
+                        data-plaetze={t.plaetze ?? undefined}
                       >Tickets bestellen</button>
                     )}
                   </div>
@@ -188,6 +193,7 @@ const langDatum = (iso: string) =>
               <input type="hidden" id="f-stueck" />
               <input type="hidden" id="f-datum" />
               <input type="hidden" id="f-uhrzeit" />
+              <input type="hidden" id="f-key" />
               <!-- Spam-Falle: für Menschen unsichtbar -->
               <div class="b-hp" aria-hidden="true"><label>Website <input type="text" id="f-website" tabindex="-1" autocomplete="off" /></label></div>
 
@@ -380,6 +386,8 @@ const langDatum = (iso: string) =>
   const fStueck = document.getElementById('f-stueck');
   const fDatum = document.getElementById('f-datum');
   const fUhrzeit = document.getElementById('f-uhrzeit');
+  const fKey = document.getElementById('f-key');
+  const fAnzahl = document.getElementById('f-anzahl');
 
   const ortSel = document.getElementById('f-ort');
   const empty = document.getElementById('b-empty');
@@ -481,6 +489,17 @@ const langDatum = (iso: string) =>
       fDatum.value = datum;
       fUhrzeit.value = uhrzeit;
       fOrt.value = btn.getAttribute('data-ort') || '';
+      if (fKey) fKey.value = btn.getAttribute('data-key') || '';
+      // Anzahl auf die freien Plätze begrenzen (Server prüft zusätzlich den aktuellen Stand)
+      const frei = btn.hasAttribute('data-plaetze') ? Number(btn.getAttribute('data-plaetze')) : Infinity;
+      if (fAnzahl) {
+        Array.from(fAnzahl.options).forEach((o) => {
+          const n = /^\d+$/.test(o.value) ? Number(o.value) : 11; // "mehr als 10"
+          o.disabled = n > frei;
+          o.hidden = n > frei;
+        });
+        if (fAnzahl.selectedOptions[0]?.disabled) fAnzahl.value = '1';
+      }
       if (chosen) {
         chosen.textContent = `Gewählt: ${titel} · ${datum} · ${uhrzeit} Uhr${fOrt.value ? ' · ' + fOrt.value : ''}`;
         chosen.setAttribute('data-empty', 'false');
@@ -529,6 +548,7 @@ const langDatum = (iso: string) =>
         body: JSON.stringify({
           typ: 'karten',
           stueck: fStueck.value, datum: fDatum.value, uhrzeit: fUhrzeit.value, ort: fOrt.value,
+          key: fKey ? fKey.value : '',
           anzahl, name, email: mail, tel, strasse, plz, stadt: stadt, msg,
           website: (document.getElementById('f-website')).value,
         }),

@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { mailEnv, mailsSenden, type Mail } from '../../lib/mail';
+import { getEnv, plaetzeBuchen, ZuWenigPlaetze, type Buchung } from '../../lib/sinahamala';
 
 export const prerender = false;
 
@@ -16,6 +17,10 @@ const mailOk = (m: string) => /^[^\s@<>()",;]+@[^\s@<>()",;]+\.[a-z]{2,}$/i.test
  * Kartenbestellung und Gutschein-Anfrage.
  * Schickt die Anfrage nur an kontakt@ („Antworten“ geht direkt an den Kunden).
  * Die Bestätigung an den Kunden verschickt die Komödie selbst.
+ *
+ * Kartenbestellungen über die Website ziehen die Tickets automatisch vom
+ * Platz-Zähler (/sinahamala) ab – bei 0 wird die Vorstellung ausverkauft.
+ * Telefon- und E-Mail-Bestellungen pflegt die Kasse weiter manuell (+ / −).
  */
 export const POST: APIRoute = async ({ request, locals }) => {
   const origin = request.headers.get('origin');
@@ -35,6 +40,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
   const env = mailEnv(locals);
   let anUns: Mail;
+  // Für Kartenbestellungen: abgezogene Plätze (zum Zurückgeben, falls die Mail scheitert)
+  let rueckgabe: (() => Promise<unknown>) | null = null;
 
   if (b?.typ === 'karten') {
     const stueck = f(b.stueck), datum = f(b.datum, 60), uhrzeit = f(b.uhrzeit, 10), ort = f(b.ort, 120);
@@ -42,6 +49,36 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const msg = lang(b.msg, 1000);
     if (!stueck || !datum) return json({ fehler: 'Bitte wählen Sie eine Vorstellung aus.' }, 400);
     if (!strasse || !plz || !stadt) return json({ fehler: 'Bitte geben Sie Ihre vollständige Anschrift an.' }, 400);
+
+    // --- Plätze automatisch abziehen ---
+    const key = f(b.key, 300);
+    const n = /^\d{1,3}$/.test(anzahl) ? Number(anzahl) : null; // "mehr als 10" → manuell
+    let platzInfo = '';
+    if (!key) {
+      platzInfo = '⚠ Plätze bitte manuell in /sinahamala abziehen (Vorstellung nicht eindeutig).';
+    } else if (n === null || n < 1) {
+      platzInfo = `⚠ Plätze bitte manuell in /sinahamala abziehen (Anzahl „${anzahl}“).`;
+    } else {
+      const sh = getEnv(locals);
+      let buchung: Buchung;
+      try {
+        buchung = await plaetzeBuchen(sh, key, n, stueck);
+      } catch (e) {
+        if (e instanceof ZuWenigPlaetze) return json({ fehler: e.message }, 409);
+        // Speicher (GitHub) nicht erreichbar → Bestellung trotzdem annehmen, Kasse zieht ab
+        console.error('Plätze konnten nicht abgezogen werden:', e);
+        buchung = { gezaehlt: false };
+        platzInfo = `⚠ Plätze konnten NICHT automatisch abgezogen werden – bitte ${n} Platz/Plätze manuell in /sinahamala abziehen.`;
+      }
+      if (buchung.gezaehlt) {
+        platzInfo = `✔ ${n} Platz/Plätze automatisch abgezogen (vorher ${buchung.vorher}, jetzt ${buchung.nachher} frei)` +
+          (buchung.status === 'ausverkauft' ? ' – Vorstellung ist jetzt AUSVERKAUFT.' : '.') +
+          ' Bitte NICHT noch einmal manuell abziehen.';
+        rueckgabe = () => plaetzeBuchen(sh, key, -n, stueck);
+      } else {
+        if (!platzInfo) platzInfo = 'ℹ Für diese Vorstellung ist kein Platz-Zähler aktiv – nichts abgezogen.';
+      }
+    }
 
     const details =
       `Stück: ${stueck}\nDatum: ${datum}\nUhrzeit: ${uhrzeit} Uhr\nSpielort: ${ort || '-'}\nAnzahl Tickets: ${anzahl}\n\n` +
@@ -52,7 +89,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       to: env.MAIL_TO,
       replyTo: email,
       subject: `Kartenbestellung: ${stueck} am ${datum} (${anzahl} × ${name})`,
-      text: `Neue Kartenbestellung über die Website:\n\n${details}\n\n– „Antworten“ geht direkt an ${email}.`,
+      text: `Neue Kartenbestellung über die Website:\n\n${platzInfo}\n\n${details}\n\n– „Antworten“ geht direkt an ${email}.`,
     };
   } else if (b?.typ === 'gutschein') {
     const betrag = f(b.betrag, 20), anzahl = f(b.anzahl, 10), gesamt = f(b.gesamt, 30), zustellung = f(b.zustellung, 80);
@@ -81,6 +118,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
     return json({ ok: true });
   } catch (e) {
     console.error('Mailversand fehlgeschlagen:', e);
+    // Bestellung ist nicht angekommen → abgezogene Plätze zurückgeben
+    if (rueckgabe) await rueckgabe().catch((err) => console.error('Plätze-Rückgabe fehlgeschlagen:', err));
     return json({ fehler: 'Die Anfrage konnte gerade nicht gesendet werden.' }, 502);
   }
 };
