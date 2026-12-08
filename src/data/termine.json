@@ -2134,10 +2134,10 @@
     {
       "produktion": "die-olsenbande-schlaegt-wieder-zu",
       "datum": "2027-11-06",
-      "uhrzeit": "18:00",
+      "uhrzeit": "19:30",
       "ort": "Kleine Komödie, Reuden an der Fuhne",
-      "art": "dinner",
-      "preis": 109,
+      "art": "theater",
+      "preis": 34,
       "status": "verfuegbar",
       "ticketUrl": null
     },
