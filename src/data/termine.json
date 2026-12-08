@@ -2608,8 +2608,8 @@
       "datum": "2027-12-12",
       "uhrzeit": "18:00",
       "ort": "Kleine Komödie, Reuden an der Fuhne",
-      "art": "dinner",
-      "preis": 94,
+      "art": "theater",
+      "preis": 34,
       "status": "verfuegbar",
       "ticketUrl": null
     },
