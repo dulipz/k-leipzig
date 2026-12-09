@@ -1670,7 +1670,8 @@
       "art": "theater",
       "preis": 29,
       "status": "verfuegbar",
-      "ticketUrl": null
+      "ticketUrl": null,
+      "plaetze": 6
     },
     {
       "produktion": "mit-66-jahren",
