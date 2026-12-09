@@ -2890,6 +2890,16 @@
       "status": "verfuegbar",
       "ticketUrl": null,
       "plaetze": 40
+    },
+    {
+      "produktion": "die-olsenbande-schlaegt-wieder-zu",
+      "datum": "2027-06-18",
+      "uhrzeit": "19:30",
+      "ort": "Kleine Komödie, Reuden an der Fuhne",
+      "art": "theater",
+      "preis": 34,
+      "status": "verfuegbar",
+      "ticketUrl": null
     }
   ]
 }
