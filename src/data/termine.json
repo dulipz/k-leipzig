@@ -735,9 +735,9 @@
       "ort": "Hotel Kalkhütte, Urbach",
       "art": "dinner",
       "preis": 98,
-      "status": "verfuegbar",
+      "status": "ausverkauft",
       "ticketUrl": null,
-      "plaetze": 8
+      "plaetze": 0
     },
     {
       "produktion": "eine-weihnachtsgeschichte",
