@@ -1801,7 +1801,8 @@
       "art": "theater",
       "preis": 34,
       "status": "verfuegbar",
-      "ticketUrl": null
+      "ticketUrl": null,
+      "plaetze": 120
     },
     {
       "produktion": "hasch-mich",
