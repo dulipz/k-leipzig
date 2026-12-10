@@ -2488,7 +2488,8 @@
       "art": "dinner",
       "preis": 74,
       "status": "ausverkauft",
-      "ticketUrl": null
+      "ticketUrl": null,
+      "plaetze": 0
     },
     {
       "produktion": "die-feuerzangenbowle",
