@@ -2902,6 +2902,16 @@
       "status": "verfuegbar",
       "ticketUrl": null,
       "plaetze": 80
+    },
+    {
+      "produktion": "mit-66-jahren",
+      "datum": "2027-06-04",
+      "uhrzeit": "19:30",
+      "ort": "Kleine Komödie, Reuden an der Fuhne",
+      "art": "theater",
+      "preis": 34,
+      "status": "verfuegbar",
+      "ticketUrl": null
     }
   ]
 }
