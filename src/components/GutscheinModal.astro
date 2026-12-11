@@ -38,7 +38,7 @@ const betraege = [34, 50, 68, 100];
       <div class="g-frei" id="g-frei-wrap" hidden>
         <label for="g-frei">Wunschbetrag in €</label>
         <div class="g-euro">
-          <input id="g-frei" type="number" min="10" step="1" inputmode="numeric" placeholder="z. B. 75" />
+          <input id="g-frei" type="number" min="10" step="1" inputmode="numeric" />
           <span>€</span>
         </div>
       </div>
@@ -62,16 +62,15 @@ const betraege = [34, 50, 68, 100];
     <!-- WIDMUNG -->
     <div class="g-field">
       <label for="g-fuer">Für (Name der/des Beschenkten)</label>
-      <input id="g-fuer" type="text" placeholder="optional" />
+      <input id="g-fuer" type="text" />
     </div>
     <div class="g-field">
       <label for="g-von">Von (Name auf dem Gutschein)</label>
-      <input id="g-von" type="text" placeholder="optional" />
+      <input id="g-von" type="text" />
     </div>
     <div class="g-field g-full">
       <label for="g-text">Wunsch- / Glückwunschtext</label>
-      <textarea id="g-text" rows="3" maxlength="300"
-        placeholder="z. B. Alles Liebe zum Geburtstag! Wir wünschen dir einen herrlich komischen Abend."></textarea>
+      <textarea id="g-text" rows="3" maxlength="300"></textarea>
       <span class="g-count" id="g-count">0 / 300</span>
     </div>
 
@@ -95,9 +94,10 @@ const betraege = [34, 50, 68, 100];
     </div>
     <div class="g-field g-full" id="g-ort-wrap">
       <label for="g-ort">PLZ &amp; Ort *</label>
-      <input id="g-ort" type="text" autocomplete="postal-code" placeholder="z. B. 06766 Reuden an der Fuhne" />
+      <input id="g-ort" type="text" autocomplete="postal-code" />
     </div>
 
+    <div class="g-captcha g-full" id="g-captcha"></div>
     <p class="g-error g-full" id="g-error" hidden></p>
 
     <div class="g-submit g-full">
@@ -117,6 +117,7 @@ const betraege = [34, 50, 68, 100];
 </dialog>
 
 <style>
+  .g-captcha:empty { display: none; }
   .g-form[hidden], .g-intro[hidden], .g-hinweis[hidden], .g-danke[hidden] { display: none !important; }
   .g-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .g-danke { text-align: center; padding: 18px 4px 6px; }
@@ -203,6 +204,7 @@ const betraege = [34, 50, 68, 100];
 </style>
 
 <script>
+  import { botSchutz } from '../lib/turnstile-client';
   const modal = document.getElementById('gutschein-modal') as HTMLDialogElement | null;
   if (modal) {
     const email = modal.dataset.email || '';
@@ -216,6 +218,7 @@ const betraege = [34, 50, 68, 100];
     const count = $('g-count');
     const total = $('g-total');
     const errorEl = $('g-error');
+    const schutz = botSchutz($('g-captcha'), 'gutschein');
     const strasse = $('g-strasse') as HTMLInputElement;
     const ort = $('g-ort') as HTMLInputElement;
     const adrWraps = [$('g-adresse-wrap'), $('g-ort-wrap')];
@@ -246,6 +249,7 @@ const betraege = [34, 50, 68, 100];
       if (typeof modal!.showModal === 'function') modal!.showModal(); else modal!.setAttribute('open', '');
       document.body.style.overflow = 'hidden';
       errorEl.hidden = true;
+      schutz.start();
       aktualisieren();
     }
     function schliessen() {
@@ -305,17 +309,18 @@ const betraege = [34, 50, 68, 100];
       const sendBtn = $('g-send') as HTMLButtonElement;
       const btnText = sendBtn.textContent;
       sendBtn.disabled = true; sendBtn.textContent = 'Wird gesendet …';
-      fetch('/api/anfrage', {
+      schutz.token().then((turnstile) => fetch('/api/anfrage', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           typ: 'gutschein',
+          turnstile,
           betrag: euro.format(b), anzahl: String(n), gesamt: euro.format(b * n), zustellung: zustellung.value,
           fuer, von, text: text.value.trim(), name, email: mail, tel,
           strasse: perPost() ? strasse.value.trim() : '', ort: perPost() ? ort.value.trim() : '',
           website: ($('g-website') as HTMLInputElement).value,
         }),
-      })
+      }))
         .then(async (res) => {
           const j = await res.json().catch(() => ({}));
           if (!res.ok || !j.ok) throw new Error(j.fehler || 'Die Anfrage konnte nicht gesendet werden.');
@@ -329,7 +334,7 @@ const betraege = [34, 50, 68, 100];
           errorEl.innerHTML = `${err.message} Bitte versuchen Sie es noch einmal oder schreiben Sie uns an <a href="mailto:${email}">${email}</a>.`;
           errorEl.hidden = false;
         })
-        .finally(() => { sendBtn.disabled = false; sendBtn.textContent = btnText; });
+        .finally(() => { schutz.reset(); sendBtn.disabled = false; sendBtn.textContent = btnText; });
     });
   }
 </script>
