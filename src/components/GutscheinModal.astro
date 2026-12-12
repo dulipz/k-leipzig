@@ -68,11 +68,6 @@ const betraege = [34, 50, 68, 100];
       <label for="g-von">Von (Name auf dem Gutschein)</label>
       <input id="g-von" type="text" placeholder="optional" />
     </div>
-    <div class="g-field g-full">
-      <label for="g-text">Wunsch- / Glückwunschtext</label>
-      <textarea id="g-text" rows="3" maxlength="300"></textarea>
-      <span class="g-count" id="g-count">0 / 300</span>
-    </div>
 
     <!-- KÄUFER -->
     <div class="g-sep g-full">Ihre Kontaktdaten</div>
@@ -167,7 +162,6 @@ const betraege = [34, 50, 68, 100];
   .g-field input.is-invalid { border-color: #ff8a8a; }
   .g-field textarea { resize: vertical; }
   .g-field select option { color: #000; }
-  .g-count { position: absolute; right: 10px; bottom: 8px; font-size: 12px; color: var(--cream-dim); pointer-events: none; }
 
   .g-betraege { display: flex; flex-wrap: wrap; gap: 10px; }
   .g-chip { position: relative; cursor: pointer; }
@@ -214,8 +208,6 @@ const betraege = [34, 50, 68, 100];
     const frei = $('g-frei') as HTMLInputElement;
     const anzahl = $('g-anzahl') as HTMLSelectElement;
     const zustellung = $('g-zustellung') as HTMLSelectElement;
-    const text = $('g-text') as HTMLTextAreaElement;
-    const count = $('g-count');
     const total = $('g-total');
     const errorEl = $('g-error');
     const schutz = botSchutz($('g-captcha'), 'gutschein');
@@ -240,7 +232,6 @@ const betraege = [34, 50, 68, 100];
         ? (n > 1 ? `Gesamt: ${n} × ${euro.format(b)} = ${euro.format(b * n)}` : `Gesamt: ${euro.format(b)}`)
         : 'Gesamt: –';
       adrWraps.forEach((w) => (w.hidden = !perPost()));
-      count.textContent = `${text.value.length} / 300`;
     }
     form.addEventListener('input', aktualisieren);
     form.addEventListener('change', aktualisieren);
@@ -316,7 +307,7 @@ const betraege = [34, 50, 68, 100];
           typ: 'gutschein',
           turnstile,
           betrag: euro.format(b), anzahl: String(n), gesamt: euro.format(b * n), zustellung: zustellung.value,
-          fuer, von, text: text.value.trim(), name, email: mail, tel,
+          fuer, von, name, email: mail, tel,
           strasse: perPost() ? strasse.value.trim() : '', ort: perPost() ? ort.value.trim() : '',
           website: ($('g-website') as HTMLInputElement).value,
         }),

@@ -99,13 +99,13 @@ export const POST: APIRoute = async ({ request, locals }) => {
     };
   } else if (b?.typ === 'gutschein') {
     const betrag = f(b.betrag, 20), anzahl = f(b.anzahl, 10), gesamt = f(b.gesamt, 30), zustellung = f(b.zustellung, 80);
-    const fuer = f(b.fuer, 80), von = f(b.von, 80), text = lang(b.text, 300);
+    const fuer = f(b.fuer, 80), von = f(b.von, 80);
     const strasse = f(b.strasse), ortZeile = f(b.ort, 100);
     if (!betrag) return json({ fehler: 'Bitte wählen Sie einen Gutscheinwert.' }, 400);
 
     const details =
       `Gutscheinwert: ${betrag}\nAnzahl: ${anzahl}\nGesamtbetrag: ${gesamt}\nZustellung: ${zustellung}\n\n` +
-      `Für: ${fuer || '-'}\nVon: ${von || '-'}\nWunsch-/Glückwunschtext:\n${text || '-'}\n\n` +
+      `Für: ${fuer || '-'}\nVon: ${von || '-'}\n\n` +
       `Name: ${name}\nE-Mail: ${email}\nTelefon: ${tel || '-'}` +
       (strasse || ortZeile ? `\nAnschrift: ${strasse}, ${ortZeile}` : '');
 
