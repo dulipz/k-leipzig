@@ -1337,9 +1337,9 @@
       "ort": "Kleine Komödie, Reuden an der Fuhne",
       "art": "theater",
       "preis": 34,
-      "status": "verfuegbar",
+      "status": "ausverkauft",
       "ticketUrl": null,
-      "plaetze": 4
+      "plaetze": 0
     },
     {
       "produktion": "die-feuerzangenbowle",
