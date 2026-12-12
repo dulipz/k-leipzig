@@ -38,7 +38,7 @@ const betraege = [34, 50, 68, 100];
       <div class="g-frei" id="g-frei-wrap" hidden>
         <label for="g-frei">Wunschbetrag in €</label>
         <div class="g-euro">
-          <input id="g-frei" type="number" min="10" step="1" inputmode="numeric" />
+          <input id="g-frei" type="number" min="10" step="1" inputmode="numeric" placeholder="z. B. 75" />
           <span>€</span>
         </div>
       </div>
@@ -62,11 +62,11 @@ const betraege = [34, 50, 68, 100];
     <!-- WIDMUNG -->
     <div class="g-field">
       <label for="g-fuer">Für (Name der/des Beschenkten)</label>
-      <input id="g-fuer" type="text" />
+      <input id="g-fuer" type="text" placeholder="optional" />
     </div>
     <div class="g-field">
       <label for="g-von">Von (Name auf dem Gutschein)</label>
-      <input id="g-von" type="text" />
+      <input id="g-von" type="text" placeholder="optional" />
     </div>
     <div class="g-field g-full">
       <label for="g-text">Wunsch- / Glückwunschtext</label>
@@ -94,7 +94,7 @@ const betraege = [34, 50, 68, 100];
     </div>
     <div class="g-field g-full" id="g-ort-wrap">
       <label for="g-ort">PLZ &amp; Ort *</label>
-      <input id="g-ort" type="text" autocomplete="postal-code" />
+      <input id="g-ort" type="text" autocomplete="postal-code" placeholder="z. B. 06766 Reuden an der Fuhne" />
     </div>
 
     <div class="g-captcha g-full" id="g-captcha"></div>

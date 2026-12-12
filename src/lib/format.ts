@@ -26,8 +26,13 @@ export function typBadge(typ: Typ): { label: string; cls: 'theater' | 'dinner' }
   }
 }
 
-export function zusatz(typ: Typ): string {
-  return typ === 'dinner' ? 'inkl. 4-Gänge-Menü' : 'mit Theater-Bar';
+// Dinner-Spielorte mit 3-Gänge-Menü (alle anderen: 4 Gänge)
+const DREI_GAENGE = ['Gerichshain'];
+
+export function zusatz(typ: Typ, ort?: string | null): string {
+  if (typ !== 'dinner') return 'mit Theater-Bar';
+  const drei = !!ort && DREI_GAENGE.some((o) => ort.includes(o));
+  return `inkl. ${drei ? 3 : 4}-Gänge-Menü`;
 }
 
 const wdFmt = new Intl.DateTimeFormat('de-DE', { weekday: 'short' });

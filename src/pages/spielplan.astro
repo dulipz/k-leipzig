@@ -156,7 +156,7 @@ const langDatum = (iso: string) =>
                     <div class="t" set:html={`${t.titel}: ${t.untertitel}`} />
                     <div class="meta">
                       <span class={`badge ${ausverkauft ? 'sold' : badge.cls}`}>{ausverkauft ? 'Ausverkauft' : badge.label}</span>
-                      <span>{t.uhrzeit} Uhr · {zusatz(t.typ)}</span>
+                      <span>{t.uhrzeit} Uhr · {zusatz(t.typ, t.ort)}</span>
                     </div>
                     {t.ort && <div class="meta ort">📍 {t.ort} · {preisText(t.preis)}</div>}
                   </div>
@@ -235,6 +235,7 @@ const langDatum = (iso: string) =>
               </div>
 
               <div class="b-submit">
+                <div class="b-captcha" id="f-captcha"></div>
                 <p class="b-fehler" id="f-fehler" role="alert" hidden></p>
                 <button type="submit" class="btn btn-amber" id="f-send" disabled>Karten verbindlich bestellen →</button>
                 <p class="b-privacy">Ihre Bestellung wird per E-Mail an uns gesendet. Keine Weitergabe an Dritte.</p>
@@ -332,6 +333,8 @@ const langDatum = (iso: string) =>
   .b-chosen[data-empty="true"] { color: var(--cream-dim); background: rgba(0,0,0,.18); border-color: var(--line); font-weight: 500; }
   .b-form { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   .b-form[hidden], .b-chosen[hidden], .b-danke[hidden] { display: none !important; }
+  .b-captcha:empty { display: none; }
+  .b-captcha { margin-bottom: 12px; }
   .b-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .b-fehler { color: #ffb3ba; background: rgba(224, 82, 95, .16); border: 1px solid rgba(224, 82, 95, .45); border-radius: 10px; padding: 10px 12px; font-size: 14.5px; margin-bottom: 14px; }
   .b-fehler a { color: inherit; text-decoration: underline; }
@@ -372,6 +375,7 @@ const langDatum = (iso: string) =>
 </style>
 
 <script>
+  import { botSchutz } from '../lib/turnstile-client';
   const email = 'kontakt@komoedie-leipzig.de';
   const prodSel = document.getElementById('f-prod');
   const monatSel = document.getElementById('f-monat');
@@ -387,6 +391,8 @@ const langDatum = (iso: string) =>
   const fDatum = document.getElementById('f-datum');
   const fUhrzeit = document.getElementById('f-uhrzeit');
   const fKey = document.getElementById('f-key');
+  const captchaEl = document.getElementById('f-captcha');
+  const schutz = captchaEl ? botSchutz(captchaEl, 'karten') : null;
   const fAnzahl = document.getElementById('f-anzahl');
 
   const ortSel = document.getElementById('f-ort');
@@ -450,6 +456,7 @@ const langDatum = (iso: string) =>
     if (!modal) return;
     if (typeof modal.showModal === 'function') modal.showModal(); else modal.setAttribute('open', '');
     document.body.style.overflow = 'hidden';
+    schutz?.start();
     const nameField = document.getElementById('f-name');
     if (nameField) setTimeout(() => nameField.focus(), 60);
   }
@@ -542,17 +549,19 @@ const langDatum = (iso: string) =>
       if (fehlerEl) fehlerEl.hidden = true;
       if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'Wird gesendet …'; }
 
-      fetch('/api/anfrage', {
+      (schutz ? schutz.token() : Promise.resolve(''))
+        .then((turnstile) => fetch('/api/anfrage', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           typ: 'karten',
+          turnstile,
           stueck: fStueck.value, datum: fDatum.value, uhrzeit: fUhrzeit.value, ort: fOrt.value,
           key: fKey ? fKey.value : '',
           anzahl, name, email: mail, tel, strasse, plz, stadt: stadt, msg,
           website: (document.getElementById('f-website')).value,
         }),
-      })
+      }))
         .then(async (res) => {
           const j = await res.json().catch(() => ({}));
           if (!res.ok || !j.ok) throw new Error(j.fehler || 'Die Bestellung konnte nicht gesendet werden.');
@@ -571,6 +580,7 @@ const langDatum = (iso: string) =>
           }
         })
         .finally(() => {
+          schutz?.reset(); // Token gilt nur einmal
           if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = btnText; }
         });
     });

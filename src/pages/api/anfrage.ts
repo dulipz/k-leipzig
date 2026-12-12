@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { mailEnv, mailsSenden, type Mail } from '../../lib/mail';
+import { turnstilePruefen } from '../../lib/turnstile';
 import { getEnv, plaetzeBuchen, ZuWenigPlaetze, type Buchung } from '../../lib/sinahamala';
 
 export const prerender = false;
@@ -37,6 +38,11 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const tel = f(b?.tel, 40);
   if (!name) return json({ fehler: 'Bitte geben Sie Ihren Namen an.' }, 400);
   if (!mailOk(email)) return json({ fehler: 'Bitte geben Sie eine gültige E-Mail-Adresse an.' }, 400);
+  if (b?.typ !== 'karten' && b?.typ !== 'gutschein') return json({ fehler: 'Ungültige Anfrage.' }, 400);
+
+  // Bot-Schutz (Cloudflare Turnstile) – VOR dem Abziehen von Plätzen und dem Mailversand
+  const pruefung = await turnstilePruefen(locals, request, b?.turnstile, b.typ);
+  if (!pruefung.ok) return json({ fehler: pruefung.fehler }, 403);
 
   const env = mailEnv(locals);
   let anUns: Mail;
