@@ -1020,9 +1020,9 @@
       "ort": "Eichenkranz – Hotel zum Stein, Wörlitz",
       "art": "dinner",
       "preis": 112,
-      "status": "verfuegbar",
+      "status": "ausverkauft",
       "ticketUrl": null,
-      "plaetze": 16
+      "plaetze": 0
     },
     {
       "produktion": "die-feuerzangenbowle",
