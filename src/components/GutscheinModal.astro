@@ -59,16 +59,6 @@ const betraege = [34, 50, 68, 100];
       </select>
     </div>
 
-    <!-- WIDMUNG -->
-    <div class="g-field">
-      <label for="g-fuer">Für (Name der/des Beschenkten)</label>
-      <input id="g-fuer" type="text" placeholder="optional" />
-    </div>
-    <div class="g-field">
-      <label for="g-von">Von (Name auf dem Gutschein)</label>
-      <input id="g-von" type="text" placeholder="optional" />
-    </div>
-
     <!-- KÄUFER -->
     <div class="g-sep g-full">Ihre Kontaktdaten</div>
     <div class="g-field">
@@ -274,8 +264,6 @@ const betraege = [34, 50, 68, 100];
       const name = ($('g-name') as HTMLInputElement).value.trim();
       const mail = ($('g-mail') as HTMLInputElement).value.trim();
       const tel = ($('g-tel') as HTMLInputElement).value.trim();
-      const fuer = ($('g-fuer') as HTMLInputElement).value.trim();
-      const von = ($('g-von') as HTMLInputElement).value.trim();
       const b = betrag();
       const n = Number(anzahl.value) || 1;
 
@@ -307,7 +295,7 @@ const betraege = [34, 50, 68, 100];
           typ: 'gutschein',
           turnstile,
           betrag: euro.format(b), anzahl: String(n), gesamt: euro.format(b * n), zustellung: zustellung.value,
-          fuer, von, name, email: mail, tel,
+          name, email: mail, tel,
           strasse: perPost() ? strasse.value.trim() : '', ort: perPost() ? ort.value.trim() : '',
           website: ($('g-website') as HTMLInputElement).value,
         }),
