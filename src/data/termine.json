@@ -2601,7 +2601,8 @@
       "art": "dinner",
       "preis": 98,
       "status": "verfuegbar",
-      "ticketUrl": null
+      "ticketUrl": null,
+      "plaetze": 20
     },
     {
       "produktion": "eine-weihnachtsgeschichte",
