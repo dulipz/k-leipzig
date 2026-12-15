@@ -2540,7 +2540,8 @@
       "art": "dinner",
       "preis": 115,
       "status": "verfuegbar",
-      "ticketUrl": null
+      "ticketUrl": null,
+      "plaetze": 20
     },
     {
       "produktion": "die-hexe-baba-jaga",
