@@ -51,12 +51,8 @@ const betraege = [34, 50, 68, 100];
       </select>
     </div>
     <div class="g-field">
-      <label for="g-zustellung">Zustellung</label>
-      <select id="g-zustellung">
-        <option>Per Post</option>
-        <option>Per E-Mail (zum Ausdrucken)</option>
-        <option>Abholung an der Abendkasse</option>
-      </select>
+      <span class="g-label">Zustellung</span>
+      <p class="g-post">Die Gutscheine werden Ihnen per Post zugesandt.</p>
     </div>
 
     <!-- KÄUFER -->
@@ -143,6 +139,8 @@ const betraege = [34, 50, 68, 100];
   .g-set legend, .g-field label, .g-frei label { font-size: 14px; font-weight: 600; color: var(--cream); margin-bottom: 9px; }
   .g-field { display: flex; flex-direction: column; gap: 7px; position: relative; }
   .g-field label { margin-bottom: 0; }
+  .g-label { font-size: 14px; font-weight: 600; color: var(--cream); }
+  .g-post { margin: 0; padding: 10px 0; color: var(--cream-dim); line-height: 1.4; }
   .g-field input, .g-field select, .g-field textarea, .g-euro input {
     font-family: var(--body); font-size: 16px; color: var(--cream);
     background: var(--wine-deep); border: 1px solid var(--line); border-radius: 10px;
@@ -197,7 +195,6 @@ const betraege = [34, 50, 68, 100];
     const freiWrap = $('g-frei-wrap');
     const frei = $('g-frei') as HTMLInputElement;
     const anzahl = $('g-anzahl') as HTMLSelectElement;
-    const zustellung = $('g-zustellung') as HTMLSelectElement;
     const total = $('g-total');
     const errorEl = $('g-error');
     const schutz = botSchutz($('g-captcha'), 'gutschein');
@@ -211,7 +208,7 @@ const betraege = [34, 50, 68, 100];
       if (!sel) return 0;
       return sel.value === 'frei' ? Math.round(Number(frei.value) || 0) : Number(sel.value);
     };
-    const perPost = () => zustellung.value.startsWith('Per Post');
+    const perPost = () => true; // Gutscheine gehen immer per Post
 
     function aktualisieren() {
       const sel = form.querySelector<HTMLInputElement>('input[name="g-betrag"]:checked');
@@ -294,7 +291,7 @@ const betraege = [34, 50, 68, 100];
         body: JSON.stringify({
           typ: 'gutschein',
           turnstile,
-          betrag: euro.format(b), anzahl: String(n), gesamt: euro.format(b * n), zustellung: zustellung.value,
+          betrag: euro.format(b), anzahl: String(n), gesamt: euro.format(b * n), zustellung: 'Per Post',
           name, email: mail, tel,
           strasse: perPost() ? strasse.value.trim() : '', ort: perPost() ? ort.value.trim() : '',
           website: ($('g-website') as HTMLInputElement).value,
