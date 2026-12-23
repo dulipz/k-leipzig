@@ -2959,7 +2959,8 @@
       "art": "theater",
       "preis": 36,
       "status": "verfuegbar",
-      "ticketUrl": null
+      "ticketUrl": null,
+      "plaetze": 82
     },
     {
       "produktion": "gastspiel-leipziger-pfeffermuehle-loriot-das-ei-haengt-schie",
