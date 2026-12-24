@@ -2972,6 +2972,26 @@
       "status": "verfuegbar",
       "ticketUrl": null,
       "plaetze": 82
+    },
+    {
+      "produktion": "gastspiel-leipziger-pfeffermuehle-loriot-das-ei-haengt-schie",
+      "datum": "2027-11-19",
+      "uhrzeit": "19:30",
+      "ort": "Kleine Komödie, Reuden an der Fuhne",
+      "art": "theater",
+      "preis": 36,
+      "status": "verfuegbar",
+      "ticketUrl": null
+    },
+    {
+      "produktion": "gastspiel-leipziger-pfeffermuehle-loriot-das-ei-haengt-schie",
+      "datum": "2027-11-20",
+      "uhrzeit": "19:30",
+      "ort": "Kleine Komödie, Reuden an der Fuhne",
+      "art": "theater",
+      "preis": 36,
+      "status": "verfuegbar",
+      "ticketUrl": null
     }
   ]
 }
