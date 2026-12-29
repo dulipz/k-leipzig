@@ -3002,6 +3002,16 @@
       "preis": 36,
       "status": "verfuegbar",
       "ticketUrl": null
+    },
+    {
+      "produktion": "vermietung",
+      "datum": "2027-04-24",
+      "uhrzeit": "00:00",
+      "ort": "Kleine Komödie, Reuden an der Fuhne",
+      "art": "theater",
+      "preis": null,
+      "status": "verfuegbar",
+      "ticketUrl": null
     }
   ]
 }
