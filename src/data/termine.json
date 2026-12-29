@@ -2992,6 +2992,16 @@
       "preis": 36,
       "status": "verfuegbar",
       "ticketUrl": null
+    },
+    {
+      "produktion": "gastspiel-leipziger-pfeffermuehle-urlaub-vom-gehirn-maedelsa",
+      "datum": "2027-10-29",
+      "uhrzeit": "19:30",
+      "ort": "Kleine Komödie, Reuden an der Fuhne",
+      "art": "theater",
+      "preis": 36,
+      "status": "verfuegbar",
+      "ticketUrl": null
     }
   ]
 }
