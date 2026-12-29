@@ -3012,6 +3012,26 @@
       "preis": null,
       "status": "verfuegbar",
       "ticketUrl": null
+    },
+    {
+      "produktion": "vermietung",
+      "datum": "2027-10-16",
+      "uhrzeit": "00:00",
+      "ort": "Kleine Komödie, Reuden an der Fuhne",
+      "art": "theater",
+      "preis": null,
+      "status": "verfuegbar",
+      "ticketUrl": null
+    },
+    {
+      "produktion": "vermietung",
+      "datum": "2028-10-27",
+      "uhrzeit": "00:00",
+      "ort": "Kleine Komödie, Reuden an der Fuhne",
+      "art": "theater",
+      "preis": null,
+      "status": "verfuegbar",
+      "ticketUrl": null
     }
   ]
 }
